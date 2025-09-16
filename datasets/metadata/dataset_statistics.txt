@@ -1,0 +1,49 @@
+BDD100k Dataset Statistics
+==================================================
+
+Total Images: 79863
+
+Time of Day Distribution:
+------------------------------
+daytime        :  41986 ( 52.6%)
+night          :  31900 ( 39.9%)
+dawn/dusk      :   5805 (  7.3%)
+undefined      :    172 (  0.2%)
+
+Weather Distribution:
+------------------------------
+clear          :  42690 ( 53.5%)
+overcast       :  10009 ( 12.5%)
+undefined      :   9276 ( 11.6%)
+snowy          :   6318 (  7.9%)
+rainy          :   5808 (  7.3%)
+partly cloudy  :   5619 (  7.0%)
+foggy          :    143 (  0.2%)
+
+Scene Distribution:
+------------------------------
+city street    :  49628 ( 62.1%)
+highway        :  19878 ( 24.9%)
+residential    :   9327 ( 11.7%)
+parking lot    :    426 (  0.5%)
+undefined      :    414 (  0.5%)
+tunnel         :    156 (  0.2%)
+gas stations   :     34 (  0.0%)
+
+Top Combinations (Time + Weather):
+----------------------------------------
+night_clear              :  26158 ( 32.8%)
+daytime_clear            :  14218 ( 17.8%)
+daytime_overcast         :   8590 ( 10.8%)
+daytime_undefined        :   8023 ( 10.0%)
+daytime_partly cloudy    :   4900 (  6.1%)
+daytime_snowy            :   3284 (  4.1%)
+daytime_rainy            :   2918 (  3.7%)
+night_snowy              :   2522 (  3.2%)
+night_rainy              :   2494 (  3.1%)
+dawn/dusk_clear          :   2311 (  2.9%)
+dawn/dusk_overcast       :   1329 (  1.7%)
+dawn/dusk_partly cloudy  :    665 (  0.8%)
+dawn/dusk_undefined      :    591 (  0.7%)
+dawn/dusk_snowy          :    510 (  0.6%)
+night_undefined          :    508 (  0.6%)

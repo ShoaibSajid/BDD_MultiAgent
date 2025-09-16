@@ -1,0 +1,6 @@
+BDD100k Filtered Dataset: dawn_dusk_clear
+Training images: 0
+Validation images: 0
+Total images: 0
+Classes: 13
+Note: Uses symbolic links to save disk space

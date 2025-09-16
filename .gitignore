@@ -4,7 +4,6 @@
 # DATASET FILES (HEAVY)
 # =============================================================================
 # BDD100k dataset images and annotations
-datasets/
 data/
 *.jpg
 *.jpeg
@@ -257,3 +256,13 @@ memory_usage_*.txt
 !*_sample.*
 !*_example.*
 !*_template.*
+
+# Dataset exclusions (allow metadata, exclude heavy files)
+datasets/*/images/
+datasets/*/labels/*.cache
+datasets/*/*.jpg
+datasets/*/*.jpeg
+datasets/*/*.png
+**/train/
+**/val/
+**/test/
