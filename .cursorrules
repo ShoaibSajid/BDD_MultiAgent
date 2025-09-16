@@ -1,0 +1,334 @@
+# BDD100k Weather Condition Detection - Cursor IDE Rules
+
+## 🎯 Project Context
+This is a **BDD100k weather condition detection experiment** using YOLOv8 for autonomous driving applications.
+- Training **10 specialized models** across different weather conditions
+- **Parallel processing** on 5 NVIDIA RTX 3090 GPUs  
+- **Docker containerization** with memory optimization
+- **Weights & Biases** experiment tracking with meaningful naming
+
+## 📁 Project Structure Understanding
+```
+/Shoaib/Experiment/
+├── configs/           # YAML configs for YOLO models
+├── datasets/          # BDD100k filtered data (297k images)
+├── models/            # Training outputs
+├── logs/              # Centralized experiment logs  
+├── scripts/           # Training orchestration scripts
+└── docs/              # Documentation
+```
+
+## 🔧 Technical Stack
+- **Framework**: YOLOv8 (Ultralytics)
+- **Container**: Docker with `ultralytics/ultralytics:latest`
+- **Hardware**: 5x RTX 3090 (24GB each), 376GB RAM
+- **Tracking**: Weights & Biases
+- **Language**: Python 3.11, Bash scripting
+
+## 📋 Code Style & Standards
+
+### Python Code
+- Follow **PEP 8** strictly
+- Use **type hints** for function parameters and returns
+- **Docstrings** for all functions using Google style
+- **Meaningful variable names** reflecting purpose
+- **Error handling** with try-except blocks
+- **Logging** instead of print statements
+
+Example:
+```python
+def validate_dataset_path(dataset_path: str, weather_condition: str) -> bool:
+    """Validate if dataset path exists and contains required files.
+    
+    Args:
+        dataset_path: Path to the dataset directory
+        weather_condition: Weather condition name (e.g., 'night_clear')
+        
+    Returns:
+        True if validation passes, False otherwise
+        
+    Raises:
+        FileNotFoundError: If dataset path doesn't exist
+    """
+    try:
+        # Implementation
+        pass
+    except FileNotFoundError as e:
+        logging.error(f"Dataset path not found: {e}")
+        return False
+```
+
+### Bash Scripts
+- Use `#!/bin/bash` shebang
+- **Set error handling**: `set -e` at script start
+- **Meaningful function names** with verb_noun pattern
+- **Comments** for complex logic sections
+- **Variable validation** before use
+- **Cleanup functions** with trap handlers
+
+Example:
+```bash
+#!/bin/bash
+set -e
+
+# Validate GPU availability before training
+validate_gpu_resources() {
+    local required_gpus=$1
+    local available_gpus=$(nvidia-smi --list-gpus | wc -l)
+    
+    if [ "$available_gpus" -lt "$required_gpus" ]; then
+        echo "❌ Insufficient GPUs: need $required_gpus, have $available_gpus"
+        return 1
+    fi
+    
+    echo "✅ GPU validation passed: $available_gpus GPUs available"
+    return 0
+}
+```
+
+## 🏷️ Naming Conventions
+
+### Files & Directories
+- **Snake_case** for Python files: `dataset_validator.py`
+- **Kebab-case** for scripts: `run-parallel-training.sh`
+- **Descriptive names**: `memory_optimizer.py` not `mem_opt.py`
+
+### Variables & Functions
+- **Snake_case** for Python: `weather_condition`, `validate_config_file()`
+- **UPPER_CASE** for constants: `MAX_BATCH_SIZE = 32`
+- **Camelcase** for classes: `WeatherConditionValidator`
+
+### W&B Integration
+- **Run names**: `{architecture}_{dataset}_{time}_{weather}_{size}_bs{batch}_{date}`
+- **Tags**: Use consistent lowercase with underscores
+- **Projects**: Descriptive but concise names
+
+## 🧠 Memory & Resource Management
+
+### Always Consider
+- **Memory limits**: 16GB per container + 8GB shared memory
+- **Batch size optimization** based on dataset size
+- **GPU memory monitoring** in training loops  
+- **Container resource cleanup** after failures
+
+### Code Patterns
+```python
+# Always validate resources before heavy operations
+def check_memory_requirements(batch_size: int, model_size: str) -> bool:
+    estimated_memory = calculate_memory_usage(batch_size, model_size)
+    available_memory = get_available_gpu_memory()
+    return estimated_memory < available_memory * 0.9  # 90% threshold
+```
+
+## 🐳 Docker Integration
+
+### Container Patterns
+- **Always specify resource limits**: `--memory=16g --shm-size=8g`
+- **GPU device isolation**: `--gpus device=0` not `--gpus all`
+- **Volume mounts**: Use absolute paths consistently
+- **Environment variables**: Group related vars together
+
+### Script Integration
+```bash
+# Always enable W&B before YOLO training
+DOCKER_CMD="docker run --rm --gpus device=$gpu_id \
+  --memory=16g --shm-size=8g \
+  -e WANDB_API_KEY='$WANDB_API_KEY' \
+  -e WANDB_PROJECT='$WANDB_PROJECT' \
+  ultralytics/ultralytics:latest \
+  sh -c 'yolo settings wandb=True && yolo train ...'"
+```
+
+## 📊 Weights & Biases Best Practices
+
+### Run Naming
+- **Always use meaningful names**: Include architecture, dataset, conditions
+- **Date formatting**: Use MMDD format for consistency
+- **Size categories**: xlarge, large, medium, small, xsmall
+
+### Logging
+- **Tag everything**: GPU, weather, size, batch size, purpose
+- **Log hyperparameters** at run start
+- **Track resource usage** alongside training metrics
+- **Save model artifacts** with descriptive names
+
+## 🔍 Error Handling & Debugging
+
+### Required Patterns
+```python
+# Always log errors with context
+try:
+    result = process_dataset(weather_condition)
+except Exception as e:
+    logging.error(f"Failed to process {weather_condition}: {e}")
+    logging.error(f"Stack trace: {traceback.format_exc()}")
+    raise
+```
+
+### Bash Error Handling
+```bash
+# Always provide cleanup on failure
+cleanup() {
+    echo "Cleaning up resources..."
+    docker stop $(docker ps -q --filter "name=yolo_") 2>/dev/null || true
+    kill $MONITOR_PID 2>/dev/null || true
+}
+trap cleanup EXIT
+```
+
+## 📈 Performance Optimization
+
+### Always Profile
+- **Memory usage** before major operations
+- **GPU utilization** during training
+- **I/O bottlenecks** in data loading
+- **Container resource limits**
+
+### Code Patterns
+```python
+@profile_memory_usage
+def train_weather_model(weather_condition: str, batch_size: int):
+    """Training with automatic memory profiling."""
+    with torch.cuda.device(gpu_id):
+        # Training implementation
+        pass
+```
+
+## 🧪 Testing Requirements
+
+### Before Any Commit
+- **Test single model training** with `test_wandb_training.sh`
+- **Validate all config files** exist and are properly formatted
+- **Check memory limits** don't cause OOM errors
+- **Verify W&B integration** creates runs correctly
+
+### Integration Testing
+```bash
+# Always run integration test before full experiment
+./test_wandb_training.sh
+echo $?  # Should be 0 for success
+```
+
+## 📝 Documentation Standards
+
+### Code Comments
+- **Why not what**: Explain reasoning, not obvious operations
+- **Complex algorithms**: Break down the logic
+- **Resource decisions**: Why specific memory/batch sizes chosen
+- **W&B integration**: Document naming schemes and tag purposes
+
+### Function Documentation
+```python
+def optimize_batch_size(dataset_size: int, gpu_memory: int, model_complexity: str) -> int:
+    """Dynamically calculate optimal batch size for training.
+    
+    Uses dataset size and available GPU memory to determine the largest
+    batch size that won't cause OOM errors while maintaining training efficiency.
+    
+    Args:
+        dataset_size: Number of images in the dataset
+        gpu_memory: Available GPU memory in GB
+        model_complexity: Model size category (nano, small, medium, large)
+        
+    Returns:
+        Optimized batch size (power of 2, between 4-32)
+        
+    Example:
+        >>> optimize_batch_size(107439, 24, "nano")
+        8
+    """
+```
+
+## 🌍 Environment Assumptions
+
+### Hardware
+- **5 NVIDIA RTX 3090 GPUs** (24GB VRAM each)
+- **376GB system RAM** available
+- **Ubuntu Linux** environment
+- **CUDA 12.4** compatibility required
+
+### Software
+- **Docker** with nvidia-container-toolkit
+- **NVIDIA drivers** 550.163.01 or compatible
+- **Python 3.11** in containers
+- **PyTorch 2.8.0** with CUDA support
+
+## 🔄 Git & Version Control
+
+### Commit Messages
+- **Use conventional commits**: `feat:`, `fix:`, `docs:`, `perf:`
+- **Reference issues**: Include issue numbers when applicable
+- **Scope to components**: `feat(wandb): meaningful run names`
+
+### Branch Naming
+- **Feature branches**: `feature/wandb-integration`
+- **Bug fixes**: `fix/memory-optimization`
+- **Experiments**: `experiment/batch-size-optimization`
+
+## 🚨 Security Considerations
+
+### API Keys & Secrets
+- **Never hardcode** API keys in source code
+- **Use environment variables** for sensitive data
+- **Validate keys** before use in scripts
+- **Regenerate keys** if accidentally committed
+
+### Resource Access
+- **Validate paths** before file operations
+- **Check permissions** on dataset directories
+- **Limit container capabilities** to required only
+
+## 🎯 Experiment-Specific Guidelines
+
+### Weather Condition Handling
+- **Consistent naming**: Use predefined weather categories
+- **Size categories**: xlarge (>100k), large (50-100k), medium (20-50k), small (5-20k), xsmall (<5k)
+- **Time periods**: night, daytime (not evening, morning, etc.)
+
+### GPU Assignment Logic
+```python
+# Always balance load across GPUs
+def assign_models_to_gpus(models: List[str], gpu_count: int) -> Dict[int, List[str]]:
+    """Assign models to GPUs with load balancing."""
+    # Sort by dataset size, then round-robin assign
+    # Ensure no GPU gets overwhelmed
+```
+
+### Model Training Patterns
+```python
+# Standard training configuration for all weather models
+STANDARD_CONFIG = {
+    "epochs": 100,
+    "patience": 20, 
+    "save_period": 10,
+    "imgsz": 640,
+    "amp": True,
+    "cache": False
+}
+```
+
+## 🔧 Development Workflow
+
+### Before Starting Work
+1. **Check current experiment status**: `tail -f logs/*/monitoring/training_monitor.log`
+2. **Verify GPU availability**: `nvidia-smi`
+3. **Check Docker status**: `docker ps`
+4. **Review recent logs** for any issues
+
+### During Development
+1. **Test small changes** with single model first
+2. **Monitor resource usage** continuously
+3. **Log all significant operations**
+4. **Clean up containers** after testing
+
+### Code Review Checklist
+- [ ] Memory usage optimized
+- [ ] Error handling implemented
+- [ ] W&B integration tested
+- [ ] Documentation updated
+- [ ] Resource cleanup included
+- [ ] Meaningful variable names used
+- [ ] Type hints added (Python)
+- [ ] Integration test passes
+
+This project requires careful attention to resource management, experiment tracking, and parallel processing coordination. Always prioritize stability and reproducibility over performance optimizations.

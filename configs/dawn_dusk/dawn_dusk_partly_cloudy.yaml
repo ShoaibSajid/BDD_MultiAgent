@@ -1,0 +1,18 @@
+names:
+- pedestrian
+- rider
+- car
+- truck
+- bus
+- train
+- motorcycle
+- bicycle
+- traffic light
+- traffic sign
+- other vehicle
+- trailer
+- other person
+nc: 13
+path: /Shoaib/Experiment/datasets/bdd100k_filtered/dawn_dusk_partly_cloudy
+train: images/train
+val: images/val
